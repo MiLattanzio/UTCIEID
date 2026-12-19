@@ -1,11 +1,33 @@
-# OpenStore — versione 0.3.0, 28 novembre 2026
+# Pubblicazioni su OpenStore
 
-**UTCIEID 0.3.0 è pubblicata e installabile da
+## Versione 0.3.1 del 19 dicembre 2026
+
+[OpenStore](https://open-store.io/app/utcieid.milattanzio/) mostra **0.3.1**
+come versione corrente per ARM64. Sono stati verificati il changelog, la nuova
+descrizione e l'ordine delle cinque schermate pubbliche da 1224 × 2595 pixel.
+La scheda dichiara l'uso di IA per la generazione di codice. Le schermate
+provengono dall'interfaccia AXAML con soli dati dimostrativi.
+
+Il pacchetto `utcieid.milattanzio_0.3.1_arm64.click` per Ubuntu Touch 24.04-2.x
+è di 46.685.168 byte e ha impronta SHA-256
+`ba07a53b333e23e7bc351083470eef96f79cf7f7fb90423e7cd8b1f31e1c71fe`.
+Il profilo mantiene i permessi per rete, NFC e fotocamera.
+
+La [correzione della issue #1](https://github.com/MiLattanzio/UTCIEID/issues/1)
+permette di regolare il testo dal 90% al 150%. Sono passati 212 test automatici
+e il controllo delle quattro schede a 320 × 480. Su Miragem è stata provata la
+build amd64 con il profilo Pixel 3a, verificando la posizione del messaggio NFC,
+il ripristino al 100% e la preferenza dopo la riapertura. Le prove con CIE reale
+sul Fairphone 5 si riferiscono alla versione precedente.
+
+## Versione 0.3.0 del 28 novembre 2026
+
+**UTCIEID 0.3.0 è stata pubblicata su
 [OpenStore](https://open-store.io/app/utcieid.milattanzio/).** La pagina pubblica,
 la versione corrente e le cinque schermate dimostrative sono state verificate
 il 28 novembre 2026. Il pacchetto ha superato i controlli automatici dello store.
 
-## Pacchetto verificato
+### Pacchetto verificato
 
 - `utcieid.milattanzio_0.3.0_arm64.click`, 46.682.292 byte.
 - SHA-256: `22bccbbf279766ed17c3285f6996592892a93856a0ea9f5be6047cd6868e8aba`.
@@ -22,7 +44,7 @@ il 28 novembre 2026. Il pacchetto ha superato i controlli automatici dello store
 Le cinque schermate provengono dall'interfaccia AXAML reale con fixture sintetiche.
 Mostrano CIE, QR, dati dimostrativi, certificato e archivio cifrato. Nessun dato della
 CIE usata nelle prove è incluso. Generatore, immagini e hash sono in
-[`packaging/openstore/screenshots`](../packaging/openstore/screenshots/).
+[`packaging/openstore/screenshots`](https://github.com/MiLattanzio/UTCIEID/tree/75b830b13464013efb10d6df320c00fda95d19db/packaging/openstore/screenshots).
 
 ## Superamento della soluzione Secret Service
 

@@ -28,9 +28,9 @@ La [privacy dell'app](docs/privacy.md) descrive conservazione locale e dati
 trasmessi per l'autenticazione. Le [schermate dimostrative](packaging/openstore/screenshots/)
 sono generate dall'AXAML con dati sintetici e non contengono dati personali reali.
 
-La versione 0.3.0 usa il profilo Click standard: rete, NFC e fotocamera.
+La versione 0.3.1 usa il profilo Click standard per rete, NFC e fotocamera.
 Non richiede accesso al portachiavi, modifiche AppArmor o comandi nel Terminale.
-La versione 0.3.0 è disponibile su [OpenStore](https://open-store.io/app/utcieid.milattanzio/).
+La versione 0.3.1 è disponibile su [OpenStore](https://open-store.io/app/utcieid.milattanzio/).
 Dettagli della [pubblicazione](docs/openstore-publication.md).
 
 ## Uso

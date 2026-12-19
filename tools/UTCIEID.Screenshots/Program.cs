@@ -37,27 +37,40 @@ model.SelectedTab = 1;
 const string request = "https://idserver.servizicie.interno.gov.it/idp/erroreQr.jsp?opId=_UTCIEID_SCREENSHOT_DEMO&opType=login&SPName=https://example.org&IdPName=https://idserver.servizicie.interno.gov.it/idp/&userId=CA00000AA&opText=Servizio dimostrativo";
 model.ReadCameraQrAsync = _ => Task.FromResult<string?>(request);
 model.ScanQrCommand.Execute(null);
+Enlarge(window, 2);
 Capture(window, "02-accesso-qr.png");
 window.Close();
 
 model = new MainViewModel(reader, credentials: new DemoStore(true));
 window = Open(model);
 model.SelectedTab = 2;
+Enlarge(window, 2);
 Capture(window, "03-dati-dimostrativi.png");
+window.FindControl<Button>("SmallerText")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 var certificate = window.GetVisualDescendants().OfType<Expander>()
     .Single(e => Equals(e.Header, "Certificato di autenticazione"));
 certificate.IsExpanded = true;
 Dispatcher.UIThread.RunJobs();
-certificate.BringIntoView();
+window.UpdateLayout();
+var dataScroll = window.FindControl<ScrollViewer>("ContentScroll")!;
+if (certificate.TranslatePoint(default, dataScroll) is { } position)
+    dataScroll.Offset += new Vector(0, position.Y - 12);
 Capture(window, "04-certificato-dimostrativo.png");
 window.Close();
 
 model = new MainViewModel(reader, credentials: new DemoStore(false));
 window = Open(model);
 model.VaultPanelOpen = true;
+Enlarge(window, 2);
 Capture(window, "05-archivio-cifrato.png");
 window.Close();
 Console.WriteLine("Rendered 5 AXAML screenshots with synthetic data only.");
+
+void Enlarge(MainWindow view, int steps)
+{
+    var button = view.FindControl<Button>("LargerText")!;
+    for (int i = 0; i < steps; i++) button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+}
 
 void CheckTextSize()
 {

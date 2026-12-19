@@ -17,4 +17,6 @@ dotnet run --project tools/UTCIEID.Screenshots -c Release -- packaging/openstore
 
 Lo strumento non è incluso nel pacchetto Click. La sequenza mostra la lettura CIE,
 il riconoscimento QR, i dati della carta, il certificato e la creazione dell'archivio
-cifrato facoltativo. La versione 0.3.0 non richiede il portachiavi di sistema.
+cifrato facoltativo. Nella versione 0.3.1 il generatore usa gli stessi pulsanti
+A+ e A− disponibili nell'app. Le schermate mostrano il testo al 100%, 120%,
+120%, 110% e 120% rispettivamente.
