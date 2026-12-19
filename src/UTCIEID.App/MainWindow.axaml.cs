@@ -18,11 +18,24 @@ public partial class MainWindow : Window
     private readonly TextBox _pinInput;
     private WriteableBitmap? _cameraBitmap;
     private QrCameraScanner? _cameraScanner;
-    public MainWindow()
+    private readonly TextSizePreference _textSize;
+
+    public MainWindow() : this(new TextSizePreference()) { }
+
+    internal MainWindow(TextSizePreference textSize)
     {
+        _textSize = textSize;
         AvaloniaXamlLoader.Load(this);
         _page = this.FindControl<Grid>("Page")!;
         _pinInput = this.FindControl<TextBox>("PinInput")!;
+        ApplyTextSize();
+        _page.SizeChanged += (_, e) =>
+        {
+            // Long NFC errors must leave space to scroll the form, including with the keyboard open.
+            this.FindControl<ScrollViewer>("GuideScroll")!.MaxHeight = e.NewSize.Height * 0.36;
+            this.FindControl<TextBlock>("Disclaimer")!.IsVisible = e.NewSize.Height >= 480;
+            this.FindControl<TextBlock>("CameraHelp")!.IsVisible = e.NewSize.Height >= 600;
+        };
         Opened += OnOpened;
         Deactivated += (_, _) => (DataContext as MainViewModel)?.OnDeactivated();
         Closed += (_, _) =>
@@ -37,6 +50,33 @@ public partial class MainWindow : Window
         {
             var field = this.FindControl<TextBox>(name)!;
             field.GotFocus += (_, _) => Dispatcher.UIThread.Post(() => field.BringIntoView(), DispatcherPriority.Background);
+        }
+    }
+
+    private void IncreaseText(object? sender, RoutedEventArgs e) { _textSize.Increase(); ApplyTextSize(); }
+    private void DecreaseText(object? sender, RoutedEventArgs e) { _textSize.Decrease(); ApplyTextSize(); }
+    private void ResetText(object? sender, RoutedEventArgs e) { _textSize.Reset(); ApplyTextSize(); }
+
+    private void ApplyTextSize()
+    {
+        var scroll = this.FindControl<ScrollViewer>("ContentScroll")!;
+        double position = scroll.ScrollBarMaximum.Y > 0 ? scroll.Offset.Y / scroll.ScrollBarMaximum.Y : 0;
+        double scale = _textSize.Percent / 100.0;
+        Resources["BodySize"] = 18 * scale;
+        Resources["DetailSize"] = 16 * scale;
+        Resources["CaptionSize"] = 14 * scale;
+        Resources["HeadingSize"] = 21 * scale;
+        Resources["TitleSize"] = 24 * scale;
+        Resources["OtpSize"] = 42 * scale;
+        this.FindControl<Button>("SmallerText")!.IsEnabled = _textSize.Percent > TextSizePreference.Minimum;
+        this.FindControl<Button>("LargerText")!.IsEnabled = _textSize.Percent < TextSizePreference.Maximum;
+        this.FindControl<Button>("ResetTextSize")!.Content = $"{_textSize.Percent}%";
+
+        // Keep the relative reading position as paragraphs reflow, especially the NFC status at the end.
+        if (position > 0)
+        {
+            UpdateLayout();
+            scroll.Offset = new Vector(0, position * scroll.ScrollBarMaximum.Y);
         }
     }
 

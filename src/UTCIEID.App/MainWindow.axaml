@@ -6,49 +6,56 @@
         Background="#F4F7F9">
   <Window.Resources><local:PortraitConverter x:Key="PortraitConverter" /></Window.Resources>
   <Grid x:Name="Page" RowDefinitions="Auto,Auto,*,Auto">
-    <Border Background="#112E49" Padding="22,20">
+    <Border Background="#112E49" Padding="16,10">
       <Grid ColumnDefinitions="*,Auto">
-        <StackPanel Spacing="3">
-          <TextBlock Text="UTCIEID" Foreground="White" FontWeight="Bold" FontSize="24" LetterSpacing="1" />
-          <TextBlock Text="La tua CIE su Ubuntu Touch" Foreground="#B8CFDF" FontSize="13" />
+        <StackPanel Spacing="2" VerticalAlignment="Center">
+          <TextBlock Text="UTCIEID" Foreground="White" FontWeight="Bold" FontSize="21" LetterSpacing="1" />
+          <TextBlock Text="ANTEPRIMA" Foreground="#C2EDE5" FontSize="12" FontWeight="SemiBold" LetterSpacing="1" />
         </StackPanel>
-        <Border Grid.Column="1" Background="#25465C" CornerRadius="16" Padding="10,6" VerticalAlignment="Center">
-          <TextBlock Text="ANTEPRIMA" Foreground="#C2EDE5" FontSize="10" FontWeight="SemiBold" />
-        </Border>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+          <Button x:Name="SmallerText" Classes="textSize" Content="A−" Click="DecreaseText" CornerRadius="12,0,0,12"
+                  AutomationProperties.Name="Riduci testo" />
+          <Button x:Name="ResetTextSize" Classes="textSize" Click="ResetText" CornerRadius="0" Width="60" FontSize="16"
+                  AutomationProperties.Name="Ripristina testo al 100%" ToolTip.Tip="Ripristina al 100%" />
+          <Button x:Name="LargerText" Classes="textSize" Content="A+" Click="IncreaseText" CornerRadius="0,12,12,0"
+                  AutomationProperties.Name="Ingrandisci testo" />
+        </StackPanel>
       </Grid>
     </Border>
-    <Border Grid.Row="1" IsVisible="{Binding HasNfcGuide}" Background="{Binding NfcGuideColor}" Padding="20,16" BorderBrush="#89AFA6" BorderThickness="0,0,0,1">
-      <StackPanel Spacing="6">
-        <TextBlock Text="{Binding NfcGuideTitle}" FontSize="21" FontWeight="Bold" TextWrapping="Wrap" Foreground="#123C36" />
-        <TextBlock Text="{Binding Otp}" IsVisible="{Binding HasOtp}" FontSize="42" FontWeight="Bold" LetterSpacing="10" HorizontalAlignment="Center" />
-        <TextBlock Text="{Binding NfcGuideDetail}" FontSize="14" TextWrapping="Wrap" Foreground="#284C49" />
-        <ProgressBar IsIndeterminate="True" IsVisible="{Binding Busy}" Height="4" Margin="0,4,0,0" />
-      </StackPanel>
+    <Border Grid.Row="1" IsVisible="{Binding HasNfcGuide}" Background="{Binding NfcGuideColor}" BorderBrush="#89AFA6" BorderThickness="0,0,0,1">
+      <ScrollViewer x:Name="GuideScroll" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Spacing="6" Margin="18,12">
+          <TextBlock Text="{Binding NfcGuideTitle}" FontSize="{DynamicResource HeadingSize}" FontWeight="Bold" Foreground="#123C36" />
+          <TextBlock Text="{Binding Otp}" IsVisible="{Binding HasOtp}" FontSize="{DynamicResource OtpSize}" FontWeight="Bold" LetterSpacing="10" HorizontalAlignment="Center" />
+          <TextBlock Text="{Binding NfcGuideDetail}" Foreground="#284C49" />
+          <ProgressBar IsIndeterminate="True" IsVisible="{Binding Busy}" Height="4" Margin="0,4,0,0" />
+        </StackPanel>
+      </ScrollViewer>
     </Border>
     <ScrollViewer x:Name="ContentScroll" Grid.Row="2" HorizontalScrollBarVisibility="Disabled">
       <StackPanel Margin="18,6,18,22" Spacing="20" MaxWidth="520">
         <Expander Header="{Binding VaultHeader}" IsExpanded="{Binding VaultPanelOpen}" IsVisible="{Binding VaultAvailable}" HorizontalAlignment="Stretch">
           <StackPanel Spacing="12" Margin="0,10,0,0">
-            <TextBlock Classes="muted" Text="{Binding VaultSummary}" FontSize="14" />
+            <TextBlock Classes="muted" Text="{Binding VaultSummary}" FontSize="{DynamicResource DetailSize}" />
             <StackPanel IsVisible="{Binding Error}" Spacing="6">
               <TextBlock Text="{Binding Status}" TextWrapping="Wrap" FontWeight="SemiBold" Foreground="#8A3024" />
-              <TextBlock Text="{Binding Detail}" TextWrapping="Wrap" FontSize="14" />
+              <TextBlock Text="{Binding Detail}" TextWrapping="Wrap" FontSize="{DynamicResource DetailSize}" />
             </StackPanel>
             <ProgressBar IsIndeterminate="True" IsVisible="{Binding Busy}" Height="4" />
             <StackPanel IsVisible="{Binding !VaultUnlocked}" Spacing="12">
-              <TextBlock Classes="muted" IsVisible="{Binding VaultNeedsCreation}" Text="Scegli una passphrase diversa dal PIN: almeno 12 caratteri, meglio più parole. Servirà a ogni riapertura. Se la dimentichi, dovrai eliminare l'archivio e rileggere la CIE." FontSize="14" />
+              <TextBlock Classes="muted" IsVisible="{Binding VaultNeedsCreation}" Text="Scegli una passphrase diversa dal PIN: almeno 12 caratteri, meglio più parole. Servirà a ogni riapertura. Se la dimentichi, dovrai eliminare l'archivio e rileggere la CIE." FontSize="{DynamicResource DetailSize}" />
               <TextBlock Text="Passphrase dell'archivio" FontWeight="SemiBold" />
               <TextBox x:Name="VaultPasswordInput" Text="{Binding VaultPassphrase}" PasswordChar="●" IsUndoEnabled="False" MaxLength="1024" IsEnabled="{Binding NotBusy}"
                        TextInputOptions.ContentType="Password" TextInputOptions.IsSensitive="True" TextInputOptions.ShowSuggestions="False" TextInputOptions.AutoCapitalization="False" />
               <TextBlock Text="Ripeti la passphrase" IsVisible="{Binding VaultNeedsCreation}" FontWeight="SemiBold" />
               <TextBox x:Name="VaultConfirmationInput" Text="{Binding VaultConfirmation}" PasswordChar="●" IsUndoEnabled="False" MaxLength="1024" IsEnabled="{Binding NotBusy}" IsVisible="{Binding VaultNeedsCreation}"
                        TextInputOptions.ContentType="Password" TextInputOptions.IsSensitive="True" TextInputOptions.ShowSuggestions="False" TextInputOptions.AutoCapitalization="False" />
-              <TextBlock Classes="muted" IsVisible="{Binding HasLegacyCard}" Text="Foto, certificato e PIN già registrati verranno trasferiti. La copia precedente sarà rimossa solo dopo aver verificato l'archivio cifrato." FontSize="14" />
+              <TextBlock Classes="muted" IsVisible="{Binding HasLegacyCard}" Text="Foto, certificato e PIN già registrati verranno trasferiti. La copia precedente sarà rimossa solo dopo aver verificato l'archivio cifrato." FontSize="{DynamicResource DetailSize}" />
               <Button Content="{Binding CreateVaultLabel}" Command="{Binding CreateVaultCommand}" IsEnabled="{Binding CanOpenVault}" IsVisible="{Binding VaultNeedsCreation}" HorizontalAlignment="Stretch" />
               <Button Content="Sblocca archivio" Command="{Binding UnlockVaultCommand}" IsEnabled="{Binding CanOpenVault}" IsVisible="{Binding VaultNeedsUnlock}" HorizontalAlignment="Stretch" />
             </StackPanel>
             <StackPanel IsVisible="{Binding VaultUnlocked}" Spacing="10" IsEnabled="{Binding NotBusy}">
-              <CheckBox IsChecked="{Binding SaveCardData}"><TextBlock Text="Salva i dati della prossima lettura nell'archivio" TextWrapping="Wrap" FontSize="14" /></CheckBox>
+              <CheckBox IsChecked="{Binding SaveCardData}"><TextBlock Text="Salva i dati della prossima lettura nell'archivio" TextWrapping="Wrap" FontSize="{DynamicResource DetailSize}" /></CheckBox>
               <Button Content="Blocca archivio" Command="{Binding LockVaultCommand}" HorizontalAlignment="Stretch" />
               <Button Content="Rimuovi solo il PIN salvato" Command="{Binding RemoveSavedPinCommand}" IsVisible="{Binding HasSavedPin}" HorizontalAlignment="Stretch" />
             </StackPanel>
@@ -124,11 +131,11 @@
                   <StackPanel Spacing="12">
                     <Image Source="{Binding Document, Converter={StaticResource PortraitConverter}}" IsVisible="{Binding HasDocument}"
                            Width="150" Height="190" Stretch="Uniform" HorizontalAlignment="Left" />
-                    <TextBlock Classes="muted" Text="Nome" FontSize="13" />
-                    <TextBlock Text="{Binding GivenName}" FontSize="21" FontWeight="SemiBold" TextWrapping="Wrap" />
-                    <TextBlock Classes="muted" Text="Cognome" FontSize="13" />
-                    <TextBlock Text="{Binding Surname}" FontSize="21" FontWeight="SemiBold" TextWrapping="Wrap" />
-                    <TextBlock Classes="muted" Text="Numero del documento" FontSize="13" />
+                    <TextBlock Classes="muted" Text="Nome" FontSize="{DynamicResource DetailSize}" />
+                    <TextBlock Text="{Binding GivenName}" FontSize="{DynamicResource HeadingSize}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <TextBlock Classes="muted" Text="Cognome" FontSize="{DynamicResource DetailSize}" />
+                    <TextBlock Text="{Binding Surname}" FontSize="{DynamicResource HeadingSize}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <TextBlock Classes="muted" Text="Numero del documento" FontSize="{DynamicResource DetailSize}" />
                     <TextBlock Text="{Binding DocumentNumber}" FontWeight="SemiBold" />
                   </StackPanel>
                 </Border>
@@ -143,7 +150,7 @@
                   <TextBlock Text="{Binding DocumentExpiry}" />
                   <TextBlock Text="Sesso" FontWeight="SemiBold" />
                   <TextBlock Text="{Binding Sex}" />
-                  <TextBlock Classes="muted" FontSize="13" Text="Integrità dei dati e firma del documento controllate. La verifica della catena dell'autorità emittente non è ancora disponibile." />
+                  <TextBlock Classes="muted" FontSize="{DynamicResource DetailSize}" Text="Integrità dei dati e firma del documento controllate. La verifica della catena dell'autorità emittente non è ancora disponibile." />
                 </StackPanel>
                 <Expander Header="Certificato di autenticazione" IsExpanded="False" HorizontalAlignment="Stretch">
                   <StackPanel Spacing="10" Margin="0,10">
@@ -156,13 +163,13 @@
                     <TextBlock Text="Numero di serie" FontWeight="SemiBold" />
                     <TextBlock Text="{Binding CertificateSerial}" TextWrapping="Wrap" />
                     <TextBlock Text="Impronta SHA-256 del certificato" FontWeight="SemiBold" />
-                    <TextBlock Text="{Binding CertificateFingerprint}" TextWrapping="Wrap" FontSize="12" />
-                    <TextBlock Classes="muted" Text="La chiave privata resta nella CIE. Il certificato segue la scelta di salvataggio dei dati." FontSize="13" />
+                    <TextBlock Text="{Binding CertificateFingerprint}" TextWrapping="Wrap" FontSize="{DynamicResource DetailSize}" />
+                    <TextBlock Classes="muted" Text="La chiave privata resta nella CIE. Il certificato segue la scelta di salvataggio dei dati." FontSize="{DynamicResource DetailSize}" />
                   </StackPanel>
                 </Expander>
                 <Border Background="White" BorderBrush="#DCE5EB" BorderThickness="1" CornerRadius="12" Padding="16">
                   <StackPanel Spacing="12">
-                    <TextBlock Text="Foto e dati del documento" FontWeight="SemiBold" FontSize="18" />
+                    <TextBlock Text="Foto e dati del documento" FontWeight="SemiBold" FontSize="{DynamicResource HeadingSize}" />
                     <TextBlock Classes="muted" Text="Inserisci il CAN di 6 cifre stampato sulla CIE. Allontana la carta, premi «Importa foto e dati» e riavvicinala. Questa lettura non usa il PIN. Il CAN non viene salvato." />
                     <TextBox x:Name="CanInput" Text="{Binding Can}" IsUndoEnabled="False" MaxLength="6" PlaceholderText="CAN · 6 cifre" IsEnabled="{Binding NotBusy}"
                              TextInputOptions.ContentType="Digits" TextInputOptions.IsSensitive="True" TextInputOptions.ShowSuggestions="False" />
@@ -172,7 +179,7 @@
               </StackPanel>
               <TextBlock Text="Impronte digitali" FontWeight="SemiBold" />
               <TextBlock Classes="muted" Text="Non accessibili alle app: la lettura è riservata alle autorità con specifiche autorizzazioni." />
-              <TextBlock Classes="muted" FontSize="13" Text="{Binding ProfileStorageNotice}" />
+              <TextBlock Classes="muted" FontSize="{DynamicResource DetailSize}" Text="{Binding ProfileStorageNotice}" />
               <Button Content="Dimentica carta, dati e PIN" Command="{Binding ForgetCardCommand}" IsEnabled="{Binding NotBusy}" HorizontalAlignment="Stretch" />
             </StackPanel>
           </TabItem>
@@ -186,7 +193,7 @@
               <TextBlock Classes="muted" Text="CIE 3.0, PIN di 8 cifre, NFC attivo e connessione Internet per l'accesso. Le due metà del PIN sono fornite al rilascio e alla consegna della carta." />
               <TextBlock Text="Funzioni disponibili" FontWeight="SemiBold" />
               <TextBlock Classes="muted" Text="Dati e certificato della carta, foto tramite CAN, accesso OpenApp e scansione QR di livello 3 con fotocamera e OTP. Recupero PIN, sblocco con PUK, notifiche e QR di livello 2 non sono inclusi." />
-              <TextBlock Classes="muted" Text="Versione 0.3.0 · Anteprima di sviluppo&#10;SDK derivato da IPZS · Licenza BSD-3-Clause&#10;Interfaccia Avalonia · Licenza MIT" FontSize="13" />
+              <TextBlock Classes="muted" Text="Versione 0.3.1 · Anteprima di sviluppo&#10;SDK derivato da IPZS · Licenza BSD-3-Clause&#10;Interfaccia Avalonia · Licenza MIT" FontSize="{DynamicResource DetailSize}" />
             </StackPanel>
           </TabItem>
         </TabControl>
@@ -200,23 +207,23 @@
             </StackPanel>
           </Border>
           <TextBlock Text="PIN della CIE" FontWeight="SemiBold" IsVisible="{Binding EnterPin}" />
-          <TextBlock Classes="muted" IsVisible="{Binding VaultNeedsUnlock}" FontSize="14" Text="Per usare il PIN salvato, sblocca l'archivio in alto con la passphrase. Puoi anche inserire il PIN manualmente qui sotto." />
+          <TextBlock Classes="muted" IsVisible="{Binding VaultNeedsUnlock}" FontSize="{DynamicResource DetailSize}" Text="Per usare il PIN salvato, sblocca l'archivio in alto con la passphrase. Puoi anche inserire il PIN manualmente qui sotto." />
           <TextBox x:Name="PinInput" Text="{Binding Pin}" PasswordChar="●" IsUndoEnabled="False" MaxLength="8" PlaceholderText="8 cifre"
                    IsEnabled="{Binding NotBusy}" IsVisible="{Binding EnterPin}" TextInputOptions.ContentType="Digits"
                    TextInputOptions.IsSensitive="True" TextInputOptions.ShowSuggestions="False"
                    TextInputOptions.AutoCapitalization="False" />
           <CheckBox IsVisible="{Binding CanRegister}" IsEnabled="{Binding NotBusy}" IsChecked="{Binding RememberCard}" MinHeight="48">
-            <TextBlock Text="Salva anche il PIN nell'archivio dopo la lettura" TextWrapping="Wrap" FontSize="14" />
+            <TextBlock Text="Salva anche il PIN nell'archivio dopo la lettura" TextWrapping="Wrap" FontSize="{DynamicResource DetailSize}" />
           </CheckBox>
-          <TextBlock Classes="muted" FontSize="13" Text="Nessun tentativo viene ripetuto automaticamente. Il PIN salvato è usato solo con la carta registrata." />
+          <TextBlock Classes="muted" FontSize="{DynamicResource DetailSize}" Text="Nessun tentativo viene ripetuto automaticamente. Il PIN salvato è usato solo con la carta registrata." />
         </StackPanel>
         <Button Content="Annulla lettura" Command="{Binding CancelCommand}" IsVisible="{Binding Busy}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
         <Border Background="White" BorderBrush="#DCE5EB" BorderThickness="1" CornerRadius="14" Padding="16">
           <StackPanel Spacing="9">
             <TextBlock Text="{Binding Status}" TextWrapping="Wrap" FontWeight="SemiBold" />
             <ProgressBar IsIndeterminate="True" IsVisible="{Binding Busy}" Height="4" />
-            <TextBlock Classes="muted" Text="{Binding Detail}" FontSize="14" />
-            <Button Content="Ricontrolla NFC" Command="{Binding RefreshCommand}" IsEnabled="{Binding NotBusy}" FontSize="14" />
+            <TextBlock Classes="muted" Text="{Binding Detail}" />
+            <Button Content="Ricontrolla NFC" Command="{Binding RefreshCommand}" IsEnabled="{Binding NotBusy}" />
           </StackPanel>
         </Border>
       </StackPanel>
@@ -225,22 +232,24 @@
       <StackPanel Spacing="8">
         <Button Classes="primary" Content="{Binding ActionLabel}" Command="{Binding ContinueCommand}" IsEnabled="{Binding CanContinue}" IsVisible="{Binding ShowActions}" HorizontalAlignment="Stretch" />
         <Button Classes="primary" Content="Continua nel browser" Command="{Binding OpenBrowserCommand}" IsVisible="{Binding HasCompletion}" HorizontalAlignment="Stretch" />
-        <TextBlock Text="Progetto indipendente · non è l'app ufficiale CieID" FontSize="11" Foreground="#52677B" HorizontalAlignment="Center" />
+        <TextBlock x:Name="Disclaimer" Text="Client CIE indipendente e non ufficiale" TextAlignment="Center" FontSize="{DynamicResource CaptionSize}" Foreground="#52677B" HorizontalAlignment="Center" />
       </StackPanel>
     </Border>
     <Border Grid.RowSpan="4" IsVisible="{Binding ScanningQr}" Background="#112E49" Padding="18">
       <Grid RowDefinitions="Auto,*,Auto" RowSpacing="14">
         <StackPanel Spacing="6">
-          <TextBlock Text="Inquadra il QR CIE" FontSize="24" FontWeight="Bold" Foreground="White" />
-          <TextBlock Text="Usa la fotocamera posteriore per leggere il codice sul computer." Foreground="#C8DDE9" TextWrapping="Wrap" />
+          <TextBlock Text="Inquadra il QR CIE" FontSize="{DynamicResource TitleSize}" FontWeight="Bold" Foreground="White" />
+          <TextBlock x:Name="CameraHelp" Text="Inquadra il codice sul computer. Le immagini non vengono salvate." Foreground="#C8DDE9" TextWrapping="Wrap" FontSize="{DynamicResource DetailSize}" />
         </StackPanel>
         <Grid Grid.Row="1" ClipToBounds="True" Background="#071B2A" Tapped="OnCameraTapped">
           <TextBlock Text="Avvio della fotocamera…&#10;Consenti l'accesso se richiesto." TextAlignment="Center" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
           <Image x:Name="CameraPreview" Stretch="Uniform" />
-          <Border Width="240" Height="240" BorderThickness="3" BorderBrush="#84E5CF" CornerRadius="16" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" />
+          <Viewbox StretchDirection="DownOnly" IsHitTestVisible="False">
+            <Border Width="240" Height="240" BorderThickness="3" BorderBrush="#84E5CF" CornerRadius="16" />
+          </Viewbox>
         </Grid>
         <StackPanel Grid.Row="2" Spacing="10">
-          <TextBlock Text="Tocca l'anteprima per mettere a fuoco. Il QR viene letto automaticamente, senza salvare immagini." Foreground="#C8DDE9" TextWrapping="Wrap" FontSize="13" />
+          <TextBlock Text="Tocca l'anteprima per mettere a fuoco." Foreground="#C8DDE9" TextWrapping="Wrap" FontSize="{DynamicResource DetailSize}" />
           <Button Content="Annulla scansione" Command="{Binding CancelCommand}" HorizontalAlignment="Stretch" />
         </StackPanel>
       </Grid>

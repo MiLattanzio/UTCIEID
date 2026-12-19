@@ -5,6 +5,8 @@ telemetria, pubblicità o un server del progetto che raccolga i dati della carta
 
 ## Dati sul dispositivo
 
+- La dimensione del testo è salvata nelle impostazioni locali dell'app come
+  percentuale, separatamente dall'archivio della carta.
 - Puoi usare il PIN manualmente, senza creare un archivio. Dati, certificato e foto
   letti restano nella sessione e vengono rimossi dall'interfaccia quando lasci
   l'app. Nessun PIN viene salvato automaticamente.

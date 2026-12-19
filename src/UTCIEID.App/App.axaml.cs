@@ -18,7 +18,7 @@ public partial class App : Application
                 , legacyCredentials: new SecretServicePinStore()
 #endif
             );
-            desktop.MainWindow = new MainWindow { DataContext = model };
+            desktop.MainWindow = new MainWindow(TextSizePreference.Load()) { DataContext = model };
             desktop.Exit += (_, _) => vault.Dispose();
         }
         base.OnFrameworkInitializationCompleted();

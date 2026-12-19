@@ -3,6 +3,7 @@ using System.Security.Cryptography.X509Certificates;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
+using Avalonia.Interactivity;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -12,13 +13,19 @@ using UTCie.Sdk.Card;
 
 // Renders the actual AXAML UI with synthetic, memory-only fixtures. This tool
 // is never shipped in the Click. No camera, NFC, keyring, browser or network.
-string output = Path.GetFullPath(args.Single());
-Directory.CreateDirectory(output);
 AppBuilder.Configure<App>().UseSkia().WithInterFont()
     .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false })
     .SetupWithoutStarting();
 
 var reader = new DemoReader();
+if (args is ["--check-text-size"])
+{
+    CheckTextSize();
+    return;
+}
+
+string output = Path.GetFullPath(args.Single());
+Directory.CreateDirectory(output);
 var empty = new MainViewModel(reader, credentials: new DemoStore(false));
 var window = Open(empty);
 Capture(window, "01-cie.png");
@@ -51,6 +58,81 @@ model.VaultPanelOpen = true;
 Capture(window, "05-archivio-cifrato.png");
 window.Close();
 Console.WriteLine("Rendered 5 AXAML screenshots with synthetic data only.");
+
+void CheckTextSize()
+{
+    var demo = new MainViewModel(reader, credentials: new DemoStore(true));
+    var view = Open(demo);
+    view.Width = 320;
+    view.Height = 480;
+    void Layout()
+    {
+        Dispatcher.UIThread.RunJobs();
+        view.UpdateLayout();
+    }
+    void Tap(string name)
+    {
+        view.FindControl<Button>(name)!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Layout();
+    }
+    void Require(bool condition, string message)
+    {
+        if (!condition) throw new InvalidOperationException(message);
+    }
+
+    Layout();
+    Require(view.ClientSize == new Size(320, 480), $"Unexpected test window size {view.ClientSize}");
+    var scroll = view.FindControl<ScrollViewer>("ContentScroll")!;
+    scroll.ScrollToEnd();
+    Layout();
+    for (int i = 0; i < 5; i++) Tap("LargerText");
+    Require(!view.FindControl<Button>("LargerText")!.IsEnabled, "Maximum size not reached");
+    Require(Math.Abs(scroll.Offset.Y - scroll.ScrollBarMaximum.Y) < 1, "NFC status scrolled out of view");
+    Require(view.FindControl<TextBox>("PinInput")!.FontSize == 27, "PIN size did not change");
+    Require(demo.HasRegistration && demo.VaultUnlocked, "Resizing lost the registered card");
+    scroll.ScrollToHome();
+    foreach (int tab in new[] { 0, 1, 2, 3 })
+    {
+        demo.SelectedTab = tab;
+        Layout();
+        if (tab == 2)
+        {
+            var expander = view.GetVisualDescendants().OfType<Expander>()
+                .Single(e => Equals(e.Header, "Certificato di autenticazione"));
+            expander.IsExpanded = true;
+            Layout();
+        }
+        foreach (var text in view.GetVisualDescendants().OfType<TextBlock>()
+                     .Where(t => t.IsEffectivelyVisible && !string.IsNullOrEmpty(t.Text) && t.Bounds.Width > 0))
+        {
+            Require(text.TextLayout.Width <= text.Bounds.Width + 1 && text.TextLayout.Height <= text.Bounds.Height + 1,
+                $"Clipped text in tab {tab}: {text.Text} ({text.TextLayout.Width}x{text.TextLayout.Height} in {text.Bounds.Size})");
+        }
+    }
+    demo.AcceptQrLink("https://example.org/idp/erroreQr.jsp");
+    Layout();
+    var guide = view.FindControl<ScrollViewer>("GuideScroll")!;
+    Require(guide.IsEffectivelyVisible && guide.ScrollBarMaximum.Y > 0 && scroll.Viewport.Height > 0,
+        "Long QR error must scroll independently of the form");
+    var camera = new TaskCompletionSource<string?>();
+    demo.ReadCameraQrAsync = _ => camera.Task;
+    demo.ScanQrCommand.Execute(null);
+    var preview = view.FindControl<Image>("CameraPreview")!;
+    using var frame = new RenderTargetBitmap(new PixelSize(480, 640));
+    preview.Source = frame;
+    Layout();
+    Require(preview.IsEffectivelyVisible && preview.Bounds.Height >= 120,
+        $"Large text leaves too little room for the QR preview ({preview.Bounds.Size})");
+    preview.Source = null;
+    camera.SetResult(null);
+    Layout();
+    Tap("ResetTextSize");
+    Require(view.FontSize == 18, "Reset did not restore the default");
+    Tap("SmallerText");
+    Require(!view.FindControl<Button>("SmallerText")!.IsEnabled, "Minimum size not reached");
+    view.Close();
+    Console.WriteLine("Text size and wrapping verified at 320x480 with synthetic data.");
+}
 
 MainWindow Open(MainViewModel viewModel)
 {

@@ -35,6 +35,10 @@ Dettagli della [pubblicazione](docs/openstore-publication.md).
 
 ## Uso
 
+Tocca **A−** o **A+** nella barra superiore per regolare il testo dal 90% al
+150% a passi del 10%. Tocca la percentuale per tornare al 100%. La scelta vale
+anche per i messaggi NFC e si conserva al riavvio, anche con l'archivio bloccato.
+
 1. Attiva NFC e apri **Trova la CIE (senza PIN)**. Sposta lentamente la carta sul
    retro: una vibrazione e **Carta rilevata: tienila ferma** segnalano l'aggancio.
    L'avviso resta sopra il contenuto durante la lettura.
@@ -122,11 +126,28 @@ dotnet build src/UTCIEID.App/UTCIEID.App.csproj -c Release --disable-build-serve
 ./scripts/install-device.sh
 ```
 
-Il pacchetto è `artifacts/click/utcieid.milattanzio_0.3.0_arm64.click`.
+Il pacchetto è `artifacts/click/utcieid.milattanzio_0.3.1_arm64.click`.
 Il launcher predefinito usa X11/XMir. `UTCIEID_BACKEND=wayland` seleziona il backend
 Wayland; questa app è stata provata sul telefono con X11.
 `-p:UseAvaloniaSource=false` usa i pacchetti Avalonia 12.1.6 per sviluppo desktop,
 senza garantire le integrazioni Ubuntu Touch presenti nel fork.
+
+### Prova dell'interfaccia con Miragem
+
+Per una VM Ubuntu Touch 24.04 amd64 usa l'immagine Docker
+`clickable/amd64-ut24.04-2.x-amd64:latest`. Sostituisci `pix3a` con il nome della VM.
+
+```sh
+CLICK_ARCH=amd64 ./scripts/build-click.sh
+miragem run artifacts/click/utcieid.milattanzio_0.3.1_amd64.click --vm pix3a
+```
+
+Scorri fino allo stato NFC, aumenta il testo fino al 150% e verifica che le
+righe vadano a capo. Chiudi e riapri l'app, controlla la percentuale e prova
+il ripristino. La prova dell'interfaccia si può fare senza PIN e senza carta.
+
+Per controllare anche le quattro schede a 320×480 con una carta dimostrativa,
+esegui `dotnet run --project tools/UTCIEID.Screenshots -c Release -- --check-text-size`.
 
 ## Archivio cifrato
 
